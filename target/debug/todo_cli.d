@@ -1,1 +1,0 @@
-/home/lemonade/dev/nigirimesi-todo/todo_cli/target/debug/todo_cli: /home/lemonade/dev/nigirimesi-todo/todo_cli/src/main.rs /home/lemonade/dev/nigirimesi-todo/todo_cli/src/models.rs /home/lemonade/dev/nigirimesi-todo/todo_cli/src/storage.rs
