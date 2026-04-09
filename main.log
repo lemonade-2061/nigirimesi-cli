@@ -1,0 +1,2 @@
+execve("./src/main.rs", ["./src/main.rs"], 0x7ffc556ceb80 /* 75 vars */) = -1 EACCES (Permission denied)
++++ exited with 1 +++

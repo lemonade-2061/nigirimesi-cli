@@ -1,55 +1,24 @@
+mod app;
 mod models;
 mod storage;
-use crate::models::Priority;
+mod ui;
+use crate::app::{App, Mode};
 use crate::models::TodoList;
-use anyhow::Result;
-use clap::{Parser, Subcommand};
-use uuid::Uuid;
+use std::io;
 
-#[derive(Parser)]
-struct Cli {
-    #[command(subcommand)]
-    command: Commands,
-}
+fn main() -> io::Result<()> {
+    let mut terminal = ratatui::init();
 
-#[derive(Subcommand)]
-enum Commands {
-    Add { title: String },
-    List,
-    Done { id: String },
-    Remove { id: String },
-}
+    let mut app = App {
+        todolist: TodoList::new(),
+        selected: 0,
+        mode: Mode::Normal,
+        input: String::new(),
+        exit: false,
+    };
 
-fn main() -> Result<()> {
-    let cli = Cli::parse();
-    let mut todolist = storage::load().unwrap_or_else(|e| {
-        println!("load error: {}", e);
-        TodoList::new()
-    });
+    let app_result = app.run(&mut terminal);
 
-    match cli.command {
-        Commands::Add { title } => {
-            todolist.add_todo(title, Priority::Medium);
-            storage::save(&todolist)?;
-            Ok(())
-        }
-        Commands::List => {
-            for item in todolist.lis() {
-                println!("{} | {} | 完了: {}", item.id, item.title, item.completed);
-            }
-            Ok(())
-        }
-        Commands::Done { id } => {
-            let uuid = Uuid::parse_str(&id)?;
-            todolist.complete_todo(uuid);
-            storage::save(&todolist)?;
-            Ok(())
-        }
-        Commands::Remove { id } => {
-            let uuid = Uuid::parse_str(&id)?;
-            todolist.remove_todo(uuid);
-            storage::save(&todolist)?;
-            Ok(())
-        }
-    }
+    ratatui::restore();
+    app_result
 }
